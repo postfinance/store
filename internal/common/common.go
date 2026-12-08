@@ -29,7 +29,7 @@ func NewChannelSender(channel any, unmarshal UnmarshalFunc, keySplitter func(str
 
 	e := ch.Type().Elem()
 
-	if e.Kind() != reflect.Ptr && e.Kind() != reflect.Struct || e.Kind() == reflect.Ptr && e.Elem().Kind() != reflect.Struct {
+	if e.Kind() != reflect.Pointer && e.Kind() != reflect.Struct || e.Kind() == reflect.Pointer && e.Elem().Kind() != reflect.Struct {
 		return nil, errors.New("channel type is not a struct or a pointer to a struct")
 	}
 
@@ -70,7 +70,7 @@ type UnmarshalFunc func(data []byte, v any) error
 // If data is not empty, it is unmarshaled into the newly created instance and sends the
 // result on the channel.
 func (w *ChannelSender) Send(key string, op store.Operation, data []byte) error {
-	item := w.create().Interface().(store.KeyOpSetter)
+	item, _ := w.create().Interface().(store.KeyOpSetter)
 
 	if k, ok := item.(store.KeyMarshaller); ok && w.keySplitter != nil {
 		splitted := w.keySplitter(key)
@@ -89,7 +89,7 @@ func (w *ChannelSender) Send(key string, op store.Operation, data []byte) error 
 	item.SetOp(op)
 
 	value := reflect.ValueOf(item) // this is the pointer
-	if w.channel.Type().Elem().Kind() != reflect.Ptr {
+	if w.channel.Type().Elem().Kind() != reflect.Pointer {
 		value = reflect.Indirect(value)
 	}
 
@@ -102,7 +102,7 @@ func (w *ChannelSender) Send(key string, op store.Operation, data []byte) error 
 // that it also initializes the pointer to first embedded struct implementing
 // store.KeyOpSetter interface.
 func creator(ift reflect.Type) creatorFunc {
-	if ift.Kind() == reflect.Ptr {
+	if ift.Kind() == reflect.Pointer {
 		ift = ift.Elem()
 	}
 
@@ -114,7 +114,7 @@ func creator(ift reflect.Type) creatorFunc {
 	)
 
 	// no check necessary that ift is a struct. this is performed above.
-	for i := 0; i < ift.NumField(); i++ {
+	for i := range ift.NumField() {
 		v := ift.Field(i)
 
 		if v.Type.Implements(keyOpSetter) {
@@ -126,7 +126,7 @@ func creator(ift reflect.Type) creatorFunc {
 	}
 
 	// either no store.KeyOpSetter found or corresponding struct is not a pointer.
-	if index == -1 || keyOpSetterType.Kind() != reflect.Ptr {
+	if index == -1 || keyOpSetterType.Kind() != reflect.Pointer {
 		return func() reflect.Value {
 			return reflect.New(ift)
 		}
