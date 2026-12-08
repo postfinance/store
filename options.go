@@ -251,7 +251,7 @@ func (u *unmarshalOption) SetGetOption(opts *GetOptions) {
 	ptr := reflect.ValueOf(u.Unmarshal)
 	opts.Unmarshal.Ptr = ptr
 
-	if ptr.Kind() != reflect.Ptr {
+	if ptr.Kind() != reflect.Pointer {
 		panic("unmarshal value has to be pointer")
 	}
 
