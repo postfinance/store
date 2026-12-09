@@ -225,10 +225,11 @@ func (c *ChannelWatcher) handleEvent(ev *clientv3.Event) {
 func waitForCreateEvent(ctx context.Context, c clientv3.WatchChan, timeout time.Duration) error {
 	tCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+
 	select {
 	case resp := <-c:
 		if !resp.Created {
-			return fmt.Errorf("watch not created: %s", resp.Err())
+			return fmt.Errorf("watch not created: %w", resp.Err())
 		}
 	case <-tCtx.Done():
 		return fmt.Errorf("watch not created, timeout of %v exceeded", timeout)

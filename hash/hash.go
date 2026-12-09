@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"reflect"
 	"sort"
 	"strings"
@@ -135,11 +136,13 @@ func (h *Backend) keys(prefix string) []string {
 	keys := []string{}
 
 	h.mu.RLock()
+
 	for k := range h.data {
 		if strings.HasPrefix(k, prefix) {
 			keys = append(keys, k)
 		}
 	}
+
 	h.mu.RUnlock()
 	sort.Strings(keys)
 
@@ -184,32 +187,34 @@ func (h *Backend) Get(key string, ops ...store.GetOption) ([]store.Entry, error)
 		v, ok := h.data[k]
 		h.mu.RUnlock()
 
-		if ok && h.exists(v) {
-			if ok := opts.Filter([]byte(v.Data.Key), v.Data.Value); !ok {
-				continue
+		if !ok || !h.exists(v) {
+			continue
+		}
+
+		if !opts.Filter([]byte(v.Data.Key), v.Data.Value) {
+			continue
+		}
+
+		if opts.Unmarshal != nil && !opts.Unmarshal.IsSlice() {
+			return nil, json.Unmarshal(v.Data.Value, &opts.Unmarshal.Input)
+		}
+
+		if opts.Unmarshal.IsSlice() {
+			element := opts.Unmarshal.Element()
+			if err := json.Unmarshal(v.Data.Value, &element); err != nil {
+				return nil, err
 			}
 
-			if opts.Unmarshal != nil && !opts.Unmarshal.IsSlice() {
-				return nil, json.Unmarshal(v.Data.Value, &opts.Unmarshal.Input)
-			}
+			opts.Unmarshal.Append(reflect.ValueOf(element).Elem())
 
-			if opts.Unmarshal.IsSlice() {
-				element := opts.Unmarshal.Element()
-				if err := json.Unmarshal(v.Data.Value, &element); err != nil {
-					return nil, err
-				}
+			continue
+		}
 
-				opts.Unmarshal.Append(reflect.ValueOf(element).Elem())
+		e := v.Data
+		result = append(result, e)
 
-				continue
-			}
-
-			e := v.Data
-			result = append(result, e)
-
-			if err := opts.Handler([]byte(e.Key), e.Value); err != nil {
-				return result, err
-			}
+		if err := opts.Handler([]byte(e.Key), e.Value); err != nil {
+			return result, err
 		}
 	}
 
@@ -291,6 +296,7 @@ func (h *Backend) Put(e *store.Entry, ops ...store.PutOption) (bool, error) {
 				case <-ctx.Done():
 					// get a full TTL before delete
 					_ = h.keepAlive(e.Key)
+
 					opts.ErrChan <- context.Canceled
 
 					return
@@ -346,7 +352,7 @@ func (h *Backend) Del(key string, ops ...store.DelOption) (int64, error) {
 	}
 
 	entries, err := h.Get(key, getOps...)
-	if err != nil && err != store.ErrKeyNotFound {
+	if err != nil && !errors.Is(err, store.ErrKeyNotFound) {
 		return count, err
 	}
 
