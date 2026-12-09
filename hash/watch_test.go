@@ -292,7 +292,7 @@ func TestWatchLoad(t *testing.T) {
 			<-watchReady
 
 			// put
-			for i := 0; i < n; i++ {
+			for i := range n {
 				entry := store.Entry{
 					Key:   fmt.Sprintf("%s|key%d", prefix, i),
 					Value: []byte(fmt.Sprintf("value%d", i)),
@@ -303,7 +303,7 @@ func TestWatchLoad(t *testing.T) {
 			require.Equal(t, n, len(w.OnPutChan))
 
 			// delete
-			for i := 0; i < n; i++ {
+			for i := range n {
 				_, err := b.Del(fmt.Sprintf("%s|key%d", prefix, i))
 				require.NoError(t, err)
 			}

@@ -76,7 +76,7 @@ func benchmarkUnmarshal(max int, b *testing.B) {
 	back, err := hash.New()
 	require.NoError(b, err)
 
-	for i := 0; i < max; i++ {
+	for i := range max {
 		_, err := back.Put(entries[i])
 		require.NoError(b, err)
 	}
@@ -103,7 +103,7 @@ func benchmarkIterate(max int, b *testing.B) {
 	back, err := hash.New()
 	require.NoError(b, err)
 
-	for i := 0; i < max; i++ {
+	for i := range max {
 		_, err := back.Put(entries[i])
 		require.NoError(b, err)
 	}
@@ -139,7 +139,7 @@ func benchmarkHandler(max int, b *testing.B) {
 	back, err := hash.New()
 	require.NoError(b, err)
 
-	for i := 0; i < max; i++ {
+	for i := range max {
 		_, err := back.Put(entries[i])
 		require.NoError(b, err)
 	}
@@ -187,7 +187,7 @@ type A struct {
 
 func generate(max int) []*A {
 	a := make([]*A, 0, max)
-	for i := 0; i < max; i++ {
+	for range max {
 		a = append(a, &A{
 			Name:     randString(16),
 			BirthDay: time.Now(),

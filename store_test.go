@@ -118,8 +118,7 @@ func TestWatchOptions(t *testing.T) {
 
 	t.Run("WithContext", func(t *testing.T) {
 		opts := &store.WatchOptions{}
-		ctx, cancel := context.WithCancel(context.Background())
-		defer cancel()
+		ctx := t.Context()
 		store.WithContext(ctx).SetWatchOption(opts)
 		assert.Equal(t, ctx, opts.Context)
 	})

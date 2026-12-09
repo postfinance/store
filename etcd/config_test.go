@@ -147,7 +147,6 @@ func TestDuplicateTLSConfig(t *testing.T) {
 	}
 
 	for _, tc := range tt {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			err := tc.opt(&e)
 			require.Error(t, err)

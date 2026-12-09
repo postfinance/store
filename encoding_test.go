@@ -110,7 +110,7 @@ func (m *mockBackend) WatchChan(string, any, chan error, ...WatchOption) (WatchS
 
 func newMockBackend(max int) Backend {
 	entries := make([]Entry, 0, max)
-	for i := 0; i < max; i++ {
+	for range max {
 		entries = append(entries, Entry{Key: "", Value: []byte(data)})
 	}
 

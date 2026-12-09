@@ -520,7 +520,7 @@ func TestExpire(t *testing.T) {
 				assert.NoError(t, b.Close())
 			}()
 
-			for i := 0; i < 10; i++ {
+			for i := range 10 {
 				entry := &entries[i]
 				if i%2 == 0 {
 					ok, err := b.Put(entry)
@@ -613,7 +613,7 @@ func TestExpire(t *testing.T) {
 				assert.NoError(t, b.Close())
 			}()
 
-			for i := 0; i < 10; i++ {
+			for i := range 10 {
 				entry := &entries[i]
 				if i%2 == 0 {
 					ok, err := b.Put(entry)
@@ -639,7 +639,7 @@ func TestExpire(t *testing.T) {
 func createEntries(max int, b store.Backend) ([]store.Entry, error) {
 	expEntries := []store.Entry{}
 
-	for i := 0; i < max; i++ {
+	for i := range max {
 		entry := store.Entry{
 			Key:   fmt.Sprintf("key%d", i),
 			Value: []byte(fmt.Sprintf(`{"key%d": "val%d"}`, i, i)),

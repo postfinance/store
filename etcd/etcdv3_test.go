@@ -502,7 +502,7 @@ func setupTestStore(t *testing.T, log bool, opts []Opt) (store.BackendKeyer, *cl
 func createEntries(max int, b *Backend, cli *clientv3.Client) ([]store.Entry, error) {
 	expEntries := []store.Entry{}
 
-	for i := 0; i < max; i++ {
+	for i := range max {
 		key := fmt.Sprintf("key%d", i)
 		val := fmt.Sprintf(`{"key%d": "val%d"}`, i, i)
 

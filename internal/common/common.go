@@ -106,7 +106,7 @@ func creator(ift reflect.Type) creatorFunc {
 		ift = ift.Elem()
 	}
 
-	keyOpSetter := reflect.TypeOf(new(store.KeyOpSetter)).Elem()
+	keyOpSetter := reflect.TypeFor[store.KeyOpSetter]()
 
 	var (
 		index           = -1
