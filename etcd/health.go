@@ -27,7 +27,6 @@ func (e *Backend) Health(key string) []Status {
 
 // HealthWithContext returns the status of the store. The request timeout is
 // applied to each check on top of ctx, so the earlier deadline wins.
-// etcd is missing some meaningful documentation
 func (e *Backend) HealthWithContext(ctx context.Context, key string) []Status {
 	endpoints, err := e.endpointsFromCluster(ctx)
 	if err != nil {
