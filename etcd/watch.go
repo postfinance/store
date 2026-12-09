@@ -82,15 +82,15 @@ func (e *Backend) Watch(key string, w store.Watcher, ops ...store.WatchOption) e
 			}
 
 			for _, ev := range wresp.Events {
-				key := []byte(e.RelKey(string(ev.Kv.Key)))
+				key := []byte(e.RelKey(string(ev.GetKv().GetKey())))
 
-				switch ev.Type {
+				switch ev.GetType() {
 				case mvccpb.PUT:
-					_ = handleError(w.OnPut(key, ev.Kv.Value))
+					_ = handleError(w.OnPut(key, ev.GetKv().GetValue()))
 				case mvccpb.DELETE:
-					_ = handleError(w.OnDelete(key, ev.Kv.Value))
+					_ = handleError(w.OnDelete(key, ev.GetKv().GetValue()))
 				default:
-					_ = handleError(fmt.Errorf("watch received an unknown event type: %s", ev.Type.String()))
+					_ = handleError(fmt.Errorf("watch received an unknown event type: %s", ev.GetType().String()))
 				}
 			}
 		}
@@ -198,11 +198,11 @@ func (c *ChannelWatcher) Start() {
 
 func (c *ChannelWatcher) handleEvent(ev *clientv3.Event) {
 	var (
-		key = c.relKey(string(ev.Kv.Key))
+		key = c.relKey(string(ev.GetKv().GetKey()))
 		op  store.Operation
 	)
 
-	switch ev.Type {
+	switch ev.GetType() {
 	case mvccpb.PUT:
 		if ev.IsCreate() {
 			op = store.Create
@@ -214,10 +214,10 @@ func (c *ChannelWatcher) handleEvent(ev *clientv3.Event) {
 	case mvccpb.DELETE:
 		op = store.Delete
 	default:
-		c.errChan <- fmt.Errorf("watch received an unknown event type: %s", ev.Type.String())
+		c.errChan <- fmt.Errorf("watch received an unknown event type: %s", ev.GetType().String())
 	}
 
-	if err := c.w.Send(key, op, ev.Kv.Value); err != nil {
+	if err := c.w.Send(key, op, ev.GetKv().GetValue()); err != nil {
 		_ = c.handleError(err)
 	}
 }

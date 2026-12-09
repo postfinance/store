@@ -191,21 +191,21 @@ func (e *Backend) Get(key string, ops ...store.GetOption) ([]store.Entry, error)
 	result := []store.Entry{}
 
 	for _, value := range resp.Kvs {
-		if ok := opts.Filter([]byte(e.RelKey(string(value.Key))), value.Value); !ok {
+		if ok := opts.Filter([]byte(e.RelKey(string(value.GetKey()))), value.GetValue()); !ok {
 			continue
 		}
 
-		if err := opts.Handler([]byte(e.RelKey(string(value.Key))), value.Value); err != nil {
+		if err := opts.Handler([]byte(e.RelKey(string(value.GetKey()))), value.GetValue()); err != nil {
 			return result, err
 		}
 
 		if opts.Unmarshal != nil && !opts.Unmarshal.IsSlice() {
-			return nil, json.Unmarshal(value.Value, &opts.Unmarshal.Input)
+			return nil, json.Unmarshal(value.GetValue(), &opts.Unmarshal.Input)
 		}
 
 		if opts.Unmarshal.IsSlice() {
 			element := opts.Unmarshal.Element()
-			if err := json.Unmarshal(value.Value, &element); err != nil {
+			if err := json.Unmarshal(value.GetValue(), &element); err != nil {
 				return nil, err
 			}
 
@@ -215,8 +215,8 @@ func (e *Backend) Get(key string, ops ...store.GetOption) ([]store.Entry, error)
 		}
 
 		result = append(result, store.Entry{
-			Key:   e.RelKey(string(value.Key)),
-			Value: value.Value,
+			Key:   e.RelKey(string(value.GetKey())),
+			Value: value.GetValue(),
 		})
 	}
 

@@ -116,7 +116,7 @@ func (e *Backend) endpointsFromCluster() ([]string, error) {
 
 	members := []string{}
 	for _, m := range membs.Members {
-		members = append(members, m.ClientURLs...)
+		members = append(members, m.GetClientURLs()...)
 	}
 
 	return members, nil
