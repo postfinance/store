@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	clientv3 "go.etcd.io/etcd/client/v3"
-	"go.etcd.io/etcd/tests/v3/integration"
+	"go.etcd.io/etcd/tests/v3/framework/integration"
 )
 
 func TestKeyFunctions(t *testing.T) {
@@ -28,7 +28,7 @@ func TestKeyFunctions(t *testing.T) {
 		abskey = prefix + "/" + relkey
 	)
 
-	cluster := integration.NewClusterV3(t, &integration.ClusterConfig{Size: 1})
+	cluster := integration.NewCluster(t, &integration.ClusterConfig{Size: 1})
 	cli := cluster.RandClient()
 
 	defer cluster.Terminate(t)
@@ -487,7 +487,7 @@ func setupTestStore(t *testing.T, log bool, opts []Opt) (store.BackendKeyer, *cl
 		capnslog.SetGlobalLogLevel(capnslog.ERROR)
 	}
 
-	cluster := integration.NewClusterV3(t, &integration.ClusterConfig{Size: 1})
+	cluster := integration.NewCluster(t, &integration.ClusterConfig{Size: 1})
 
 	cli := cluster.RandClient()
 
