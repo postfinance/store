@@ -93,8 +93,8 @@ pass it to `Watch`, or use `WatchChan` to receive typed events on a channel.
 
 ### Health check
 
-`etcd.Backend.Health(key)` checks every cluster member and returns one `Status` per
-endpoint.
+`etcd.Backend.HealthWithContext(ctx, key)` checks every cluster member and returns one `Status` per
+endpoint. `Health(key)` is deprecated.
 
 ## Documentation
 

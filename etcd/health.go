@@ -18,14 +18,21 @@ type Status struct {
 	Detail   string `json:"detail"`
 }
 
-// Health returns the status of the store
-// etcd is missing some meaningful documentation
+// Health returns the status of the store.
+//
+// Deprecated: use HealthWithContext.
 func (e *Backend) Health(key string) []Status {
-	endpoints, err := e.endpointsFromCluster()
+	return e.HealthWithContext(context.Background(), key)
+}
+
+// HealthWithContext returns the status of the store. The request timeout is
+// applied to each check on top of ctx, so the earlier deadline wins.
+func (e *Backend) HealthWithContext(ctx context.Context, key string) []Status {
+	endpoints, err := e.endpointsFromCluster(ctx)
 	if err != nil {
 		return []Status{{
 			Healthy: false,
-			Detail:  "could not get members",
+			Detail:  fmt.Sprintf("could not get members: %v", err),
 		}}
 	}
 
@@ -41,7 +48,7 @@ func (e *Backend) Health(key string) []Status {
 		go func(s *Status) {
 			defer wg.Done()
 
-			e.checkEndpoint(s, key)
+			e.checkEndpoint(ctx, s, key)
 		}(&status[i])
 	}
 
@@ -51,13 +58,13 @@ func (e *Backend) Health(key string) []Status {
 }
 
 // checkEndpoint checks a single endpoint without touching the shared client's endpoints.
-func (e *Backend) checkEndpoint(s *Status, key string) {
+func (e *Backend) checkEndpoint(ctx context.Context, s *Status, key string) {
 	timeout := dfltTimeout
 	if e.RequestTimeout > 0 {
 		timeout = e.RequestTimeout
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	start := time.Now()
@@ -96,7 +103,7 @@ func (e *Backend) checkEndpoint(s *Status, key string) {
 	s.Detail = fmt.Sprintf("%s is healthy: successfully committed proposal: took = %v", s.Endpoint, time.Since(start))
 }
 
-func (e *Backend) endpointsFromCluster() ([]string, error) {
+func (e *Backend) endpointsFromCluster(ctx context.Context) ([]string, error) {
 	if len(e.endpoints) > 0 {
 		return e.endpoints, nil
 	}
@@ -106,7 +113,7 @@ func (e *Backend) endpointsFromCluster() ([]string, error) {
 		timeout = e.RequestTimeout
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	membs, err := e.client.MemberList(ctx)
